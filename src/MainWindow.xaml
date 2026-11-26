@@ -479,6 +479,17 @@
       <Border Grid.Row="2" BorderBrush="#18FFFFFF" BorderThickness="0,1,0,0" Background="#08FFFFFF">
         <DockPanel Margin="36,0">
           <TextBlock x:Name="FooterRight" DockPanel.Dock="Right" Foreground="#5D6678" FontSize="11.5" VerticalAlignment="Center"/>
+          <Button x:Name="BtnUpdate" DockPanel.Dock="Right" Visibility="Collapsed" Cursor="Hand" Margin="0,0,16,0" VerticalAlignment="Center" ToolTip="Open the download page on GitHub">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Border Background="{DynamicResource AccentGrad}" CornerRadius="10" Padding="10,3"><ContentPresenter/></Border>
+              </ControlTemplate>
+            </Button.Template>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE896;" FontFamily="{StaticResource Icons}" FontSize="11" Foreground="#0B0F17" VerticalAlignment="Center" Margin="0,0,6,0"/>
+              <TextBlock x:Name="UpdateText" Foreground="#0B0F17" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
           <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="#34D399" VerticalAlignment="Center"/>
           <TextBlock x:Name="StatusText" Text="Ready" Foreground="{StaticResource Dim}" FontSize="11.5" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
         </DockPanel>

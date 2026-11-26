@@ -93,6 +93,7 @@ Choose one of six colour themes. Flux remembers your choice.
 - Tweaks tagged **Advanced** or **Permanent** are never part of "Apply recommended". They ask you to confirm first.
 - It **logs every action** to `%ProgramData%\Flux\log.txt`.
 - Without administrator rights, Flux runs in **read-only mode**. You can scan and browse, but you cannot change anything.
+- On start, Flux asks GitHub for the latest release. When a newer version exists, a **Download** button appears in the status bar. Flux never updates itself. GitHub sees your IP address. Flux sends no other data.
 
 ## Risks
 

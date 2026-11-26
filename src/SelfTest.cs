@@ -60,6 +60,13 @@ namespace Flux
             catch (Exception ex) { Ok(false, "exception: " + ex); }
             finally { Registry.CurrentUser.DeleteSubKeyTree(Key, false); }
 
+            Console.WriteLine("Update check");
+            Ok(Engine.IsNewer("v1.2.0", "1.1.0"), "v1.2.0 newer than 1.1.0");
+            Ok(Engine.IsNewer("v1.10.0", "1.9.0"), "v1.10.0 newer than 1.9.0 (numeric, not text)");
+            Ok(!Engine.IsNewer("v1.1.0", "1.1.0"), "same version is not newer");
+            Ok(!Engine.IsNewer("v1.0.1", "1.1.0"), "older is not newer");
+            Ok(!Engine.IsNewer("<script>", "1.1.0") && !Engine.IsNewer(null, "1.1.0"), "bad or missing tag is ignored");
+
             Console.WriteLine("Overclocking guide");
             Func<string, string, long, long, string> oc = (c, g, run, rated) => string.Join(" | ", Hardware.OcSteps(c, g, run, rated).Select(kv => kv.Value));
             Ok(oc("AMD Ryzen 7 5800X 8-Core Processor", "NVIDIA GeForce RTX 5070", 2666, 3600).Contains("rated 3600"), "XMP step when RAM below rated");

@@ -101,7 +101,7 @@ namespace Flux
             int h = DateTime.Now.Hour;
             F<TextBlock>("Greeting").Text = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
             F<TextBlock>("FolderSub").Text = "Backups and the activity log are stored in " + Engine.Dir;
-            F<TextBlock>("FooterRight").Text = "v1.0  ·  " + Catalog.All.Count + " tweaks  ·  every change backed up";
+            F<TextBlock>("FooterRight").Text = "v" + Engine.Version + "  ·  " + Catalog.All.Count + " tweaks  ·  every change backed up";
             if (!admin)
             {
                 F<Ellipse>("AdminDot").Fill = Hex("#FBBF24");
@@ -132,7 +132,7 @@ namespace Flux
                 monitor.Start();
                 var scan = Scan();
                 await Refresh();
-                if (!shot) return;
+                if (!shot) { await CheckUpdate(); return; }
                 await scan;
                 var pages = new Dictionary<string, string> { { "dash", "NavDash" }, { "scan", "NavScan" }, { "scan2", "NavScan" }, { "fps", "NavFps" }, { "sys", "NavSys" }, { "net", "NavNet" }, { "deb", "NavDeb" }, { "backup", "NavBackup" }, { "settings", "NavSettings" } };
                 string nav;
@@ -504,6 +504,18 @@ namespace Flux
                 sp.Children.Add(links);
             }
             return new Border { Style = (Style)w.FindResource("CardBox"), Margin = new Thickness(0, 0, 0, 18), Child = sp };
+        }
+
+        async Task CheckUpdate()
+        {
+            string tag = await Task.Run(() => Engine.LatestTag());
+            if (!Engine.IsNewer(tag, Engine.Version)) return;
+            // show the parsed number only, never raw text from the network
+            F<TextBlock>("UpdateText").Text = "Flux " + System.Version.Parse(tag.Trim().TrimStart('v', 'V')) + " is available  ·  Download";
+            var b = F<Button>("BtnUpdate");
+            b.Visibility = Visibility.Visible;
+            b.Click += delegate { OpenLink(Engine.ReleasesUrl); };
+            Log("Update available: " + tag);
         }
 
         void OpenLink(string url)

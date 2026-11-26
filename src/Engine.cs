@@ -66,6 +66,36 @@ namespace Flux
     public static class Engine
     {
         public static string Dir = DataDir();
+
+        public const string Version = "1.1.0";
+        public const string ReleasesUrl = "https://github.com/stolemynikes/Flux/releases/latest";
+
+        /// <summary>True when a release tag like "v1.2.0" is newer than this build. Bad tags are never newer.</summary>
+        public static bool IsNewer(string tag, string current)
+        {
+            System.Version t, c;
+            return tag != null && System.Version.TryParse(tag.Trim().TrimStart('v', 'V'), out t)
+                && System.Version.TryParse(current, out c) && t > c;
+        }
+
+        /// <summary>Tag of the latest GitHub release, or null when offline or on any error. Sends no user data.</summary>
+        public static string LatestTag()
+        {
+            try
+            {
+                System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
+                using (var wc = new System.Net.WebClient())
+                {
+                    wc.Headers["User-Agent"] = "Flux-update-check"; // GitHub API rejects requests without one
+                    wc.Headers["Accept"] = "application/vnd.github+json";
+                    var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(
+                        wc.DownloadString("https://api.github.com/repos/stolemynikes/Flux/releases/latest"));
+                    object tag;
+                    return d != null && d.TryGetValue("tag_name", out tag) ? tag as string : null;
+                }
+            }
+            catch { return null; }
+        }
         static string DataDir()
         {
             string root = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
