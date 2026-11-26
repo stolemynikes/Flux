@@ -34,7 +34,7 @@ One portable exe. No install. Every change is backed up and can be undone.
 |---|---|
 | **62 tweaks** | FPS & Latency (20), System & Registry (15), Network (6) and Debloat & Privacy (21) |
 | **One click** | "Apply recommended" applies only the safe tweaks |
-| **PC Scanner** | Finds problems such as slow RAM, a full system drive or games on a hard disk |
+| **PC Scanner** | Finds problems such as slow RAM, an old BIOS or a full system drive, with update links and an overclocking guide |
 | **Live usage** | Shows CPU, GPU and RAM load in real time |
 | **Safe to undo** | Restore points, a backup of every value, and a one-click Revert all |
 | **6 themes** | Frost, Aurora, Ocean, Sunset, Emerald and Crimson |
@@ -49,7 +49,7 @@ Your optimization score, live usage, progress per category and tips for your PC.
 <img src="docs/dash.png" alt="Dashboard" width="900">
 
 ### PC Scanner
-Reads your CPU, GPU, RAM, storage, motherboard, Windows build and monitors. Findings at the top show what to fix first.
+Reads your CPU, GPU, RAM, storage, motherboard, BIOS version, Windows build and monitors. Findings at the top show what to fix first. Buttons open the right page for a newer GPU driver, BIOS or chipset driver. An overclocking guide gives RAM, CPU and GPU steps for your exact hardware, and can restart you straight into the BIOS. Flux itself never flashes a BIOS or changes clocks.
 
 <img src="docs/scan.png" alt="PC Scanner" width="900">
 

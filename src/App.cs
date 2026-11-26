@@ -134,9 +134,10 @@ namespace Flux
                 await Refresh();
                 if (!shot) return;
                 await scan;
-                var pages = new Dictionary<string, string> { { "dash", "NavDash" }, { "scan", "NavScan" }, { "fps", "NavFps" }, { "sys", "NavSys" }, { "net", "NavNet" }, { "deb", "NavDeb" }, { "backup", "NavBackup" }, { "settings", "NavSettings" } };
+                var pages = new Dictionary<string, string> { { "dash", "NavDash" }, { "scan", "NavScan" }, { "scan2", "NavScan" }, { "fps", "NavFps" }, { "sys", "NavSys" }, { "net", "NavNet" }, { "deb", "NavDeb" }, { "backup", "NavBackup" }, { "settings", "NavSettings" } };
                 string nav;
                 F<RadioButton>(pages.TryGetValue(shotPage, out nav) ? nav : "NavDash").IsChecked = true;
+                if (shotPage == "scan2") { w.UpdateLayout(); F<ScrollViewer>("ScanPage").ScrollToEnd(); } // lower half: board + overclocking guide
                 await Task.Delay(3500); // let the live rings get a couple of samples
                 Snap(shotPath);
                 w.Close();
@@ -448,13 +449,17 @@ namespace Flux
             var grid = F<Grid>("HwGrid");
             grid.Children.Clear();
             grid.RowDefinitions.Clear();
-            for (int i = 0; i < hw.Cards.Count; i++)
+            int col = 0;
+            foreach (var hc in hw.Cards)
             {
-                if (i % 2 == 0) grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                var card = HwCardView(hw.Cards[i]);
-                Grid.SetRow(card, i / 2);
-                Grid.SetColumn(card, (i % 2) * 2);
+                if (hc.Wide) col = 0; // wide cards start a fresh row and span both columns
+                if (col == 0) grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                var card = HwCardView(hc);
+                Grid.SetRow(card, grid.RowDefinitions.Count - 1);
+                Grid.SetColumn(card, col * 2);
+                if (hc.Wide) Grid.SetColumnSpan(card, 3);
                 grid.Children.Add(card);
+                col = hc.Wide ? 0 : 1 - col;
             }
 
             Fill(F<StackPanel>("ScanInsights"), hw.Notes);
@@ -486,7 +491,30 @@ namespace Flux
             head.Children.Add(titles);
             sp.Children.Add(head);
             foreach (var kv in c.Rows) sp.Children.Add(KeyRow(kv.Key, kv.Value));
+            if (c.Links.Count > 0)
+            {
+                var links = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
+                foreach (var l in c.Links)
+                {
+                    string url = l.Value;
+                    var b = new Button { Content = l.Key, Style = (Style)w.FindResource("Ghost"), Margin = new Thickness(0, 0, 10, 0), ToolTip = url == "bios:" ? "Restart straight into the BIOS / UEFI setup" : url };
+                    b.Click += delegate { OpenLink(url); };
+                    links.Children.Add(b);
+                }
+                sp.Children.Add(links);
+            }
             return new Border { Style = (Style)w.FindResource("CardBox"), Margin = new Thickness(0, 0, 0, 18), Child = sp };
+        }
+
+        void OpenLink(string url)
+        {
+            if (url != "bios:") { try { Process.Start(url); } catch (Exception ex) { Status("Could not open link: " + ex.Message, "#F87171"); } return; }
+            if (!admin) { MessageBox.Show(w, "Run Flux as administrator to restart into the BIOS.", "Flux", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+            if (MessageBox.Show(w, "Restart now and open the BIOS / UEFI setup?\n\nSave your work first. Open apps close without asking.", "Flux",
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            Log("Restart to BIOS requested");
+            try { Process.Start(new ProcessStartInfo("shutdown.exe", "/r /fw /t 0") { CreateNoWindow = true, UseShellExecute = false }); }
+            catch (Exception ex) { Status("Restart to BIOS failed: " + ex.Message, "#F87171"); }
         }
 
         FrameworkElement KeyRow(string k, string v)

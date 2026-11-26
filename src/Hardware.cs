@@ -15,6 +15,9 @@ namespace Flux
     {
         public string Title, Glyph, Main;
         public List<KeyValuePair<string, string>> Rows = new List<KeyValuePair<string, string>>();
+        public List<KeyValuePair<string, string>> Links = new List<KeyValuePair<string, string>>(); // button label, url ("bios:" = restart to firmware)
+        public bool Wide;
+        public HwCard Link(string label, string url) { Links.Add(new KeyValuePair<string, string>(label, url)); return this; }
         public HwCard Row(string k, string v) { if (!string.IsNullOrEmpty(v)) Rows.Add(new KeyValuePair<string, string>(k, v)); return this; }
     }
 
@@ -23,6 +26,7 @@ namespace Flux
         public List<HwCard> Cards = new List<HwCard>();
         public List<string> Notes = new List<string>();
         public string CpuName = "CPU", GpuName = "GPU", RamText = "RAM", OsText = "Windows";
+        public long RamRunning, RamRated;
     }
 
     public static class Hardware
@@ -67,6 +71,7 @@ namespace Flux
             Safe(() => Board(r), r, "Motherboard");
             Safe(() => Os(r), r, "Windows");
             Safe(() => Display(r), r, "Display");
+            Safe(() => Overclock(r), r, "Overclocking guide");
             return r;
         }
 
@@ -137,6 +142,8 @@ namespace Flux
                 c.Row("VRAM", vram > 0 ? GB(vram) : null)
                  .Row("Driver", shown)
                  .Row("Driver date", date == DateTime.MinValue ? null : date.ToString("yyyy-MM-dd"));
+                string drvUrl = DriverUrl(name);
+                if (drvUrl != null) c.Link("Get latest driver", drvUrl);
                 if (L(o, "CurrentHorizontalResolution") > 0)
                     c.Row("Output", L(o, "CurrentHorizontalResolution") + " x " + L(o, "CurrentVerticalResolution") + " @ " + L(o, "CurrentRefreshRate") + " Hz");
                 r.Cards.Add(c);
@@ -173,6 +180,8 @@ namespace Flux
                 if (m.Success && long.TryParse(m.Groups[1].Value, out v) && v >= 2400 && v <= 9000) kit = Math.Max(kit, v);
             }
             r.Cards.Add(c);
+            r.RamRunning = conf;
+            r.RamRated = Math.Max(kit, speed);
 
             if (conf > 0 && kit > conf)
                 r.Notes.Add("RAM runs at " + conf + " MT/s, but your kit is rated " + kit + " MT/s. Enable XMP/EXPO/DOCP in the BIOS for free FPS.");
@@ -218,11 +227,18 @@ namespace Flux
             foreach (var b in Q("SELECT SMBIOSBIOSVersion,ReleaseDate,Manufacturer FROM Win32_BIOS").Take(1))
             {
                 string d = S(b, "ReleaseDate");
+                DateTime date = DateTime.MinValue;
+                bool hasDate = d != null && d.Length >= 8 && DateTime.TryParseExact(d.Substring(0, 8), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
                 c.Row("BIOS", S(b, "SMBIOSBIOSVersion"))
-                 .Row("BIOS date", d != null && d.Length >= 8 ? d.Substring(0, 4) + "-" + d.Substring(4, 2) + "-" + d.Substring(6, 2) : null)
+                 .Row("BIOS date", hasDate ? date.ToString("yyyy-MM-dd") : null)
                  .Row("BIOS vendor", S(b, "Manufacturer"));
+                if (hasDate && (DateTime.Now - date).TotalDays > 730)
+                    r.Notes.Add("Your BIOS is from " + date.ToString("MMM yyyy", CultureInfo.InvariantCulture) + ". Newer versions often improve RAM stability, CPU boost and security. Check for an update.");
             }
             if (string.IsNullOrEmpty(c.Main)) c.Main = "Unknown";
+            else c.Link("Find BIOS update", Search(c.Main + " BIOS download"));
+            if (Has(r.CpuName, "AMD")) c.Link("Chipset driver", "https://www.amd.com/en/support/download/drivers.html");
+            else if (Has(r.CpuName, "Intel")) c.Link("Chipset driver", "https://www.intel.com/content/www/us/en/support/detect.html");
             r.Cards.Add(c);
         }
 
@@ -249,6 +265,61 @@ namespace Flux
                 catch { }
             }
             c.Row("User", Environment.UserName);
+            c.Link("Windows Update", "ms-settings:windowsupdate");
+            r.Cards.Add(c);
+        }
+
+        // shortcut: a web search, not a vendor API; board vendors have no public "latest BIOS" API
+        static string Search(string q) { return "https://www.google.com/search?q=" + Uri.EscapeDataString(q); }
+
+        static bool Has(string s, string part) { return s != null && s.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0; }
+
+        public static string DriverUrl(string gpu)
+        {
+            if (Has(gpu, "NVIDIA")) return "https://www.nvidia.com/en-us/geforce/drivers/";
+            if (Has(gpu, "AMD") || Has(gpu, "Radeon")) return "https://www.amd.com/en/support/download/drivers.html";
+            if (Has(gpu, "Intel")) return "https://www.intel.com/content/www/us/en/support/detect.html";
+            return null;
+        }
+
+        /// <summary>Overclocking steps for this CPU, GPU and RAM. Advice only: Flux never changes clocks or voltages.</summary>
+        public static List<KeyValuePair<string, string>> OcSteps(string cpu, string gpu, long ramRunning, long ramRated)
+        {
+            var s = new List<KeyValuePair<string, string>>();
+            Action<string, string> add = (k, v) => s.Add(new KeyValuePair<string, string>(k, v));
+
+            if (ramRunning > 0 && ramRated > ramRunning)
+                add("1. RAM", "Biggest win. Your RAM runs at " + ramRunning + " MT/s but is rated " + ramRated + ". In the BIOS, enable XMP (Intel), EXPO or DOCP (AMD). Save and restart.");
+            else if (ramRunning > 0)
+                add("1. RAM", "Runs at its rated " + ramRunning + " MT/s. More speed needs manual timing tuning (experts only).");
+
+            if (Has(cpu, "Ryzen") && Has(cpu, "X3D"))
+                add("2. CPU", "X3D chips cannot be overclocked. If your board offers Curve Optimizer, set All Cores, Negative, 10 to 20 for lower temperatures and steadier boost.");
+            else if (Has(cpu, "Ryzen"))
+                add("2. CPU", "In the BIOS, enable Precision Boost Overdrive. Set Curve Optimizer to All Cores, Negative, 10 to 15. Test with OCCT or Cinebench. If it crashes, lower the value by 5.");
+            else if (Has(cpu, "Intel") && System.Text.RegularExpressions.Regex.IsMatch(cpu, @"\d{3,5}K[FS]?\b"))
+                add("2. CPU", "Unlocked K chip. In the BIOS, raise the P-core multiplier 1 to 2 steps. Keep voltage on Auto or Adaptive. Test with OCCT and keep temperatures under 90 \u00B0C.");
+            else if (Has(cpu, "Intel"))
+                add("2. CPU", "This CPU is locked and cannot be overclocked. Good cooling and the FPS tweaks help most here.");
+
+            if (Has(gpu, "NVIDIA"))
+                add("3. GPU", "Use MSI Afterburner. Easy: power limit to max, core +100 to +150 MHz, memory +500 MHz. Better: undervolt with the curve editor (Ctrl+F) for the same speed with less heat and noise.");
+            else if (Has(gpu, "AMD") || Has(gpu, "Radeon"))
+                add("3. GPU", "Open AMD Software > Performance > Tuning. Start with the Undervolt GPU preset, then raise the power limit.");
+            else if (Has(gpu, "Intel"))
+                add("3. GPU", "Open Intel Graphics Software > Performance. Raise the power limit and test in a game.");
+
+            add("Safety", "Change one thing at a time and test before the next. Overclocking can cause crashes and may void your warranty. If the PC does not boot, clear CMOS (see your board manual).");
+            return s;
+        }
+
+        static void Overclock(HwReport r)
+        {
+            var c = new HwCard { Title = "Overclocking guide", Glyph = "\uE945", Main = "Steps for your PC. Flux does not change clocks or voltages itself.", Wide = true };
+            foreach (var kv in OcSteps(r.CpuName, r.GpuName, r.RamRunning, r.RamRated)) c.Row(kv.Key, kv.Value);
+            c.Link("Restart to BIOS", "bios:");
+            if (Has(r.GpuName, "NVIDIA")) c.Link("MSI Afterburner", "https://www.msi.com/Landing/afterburner/graphics-cards");
+            c.Link("OCCT stability test", "https://www.ocbase.com/");
             r.Cards.Add(c);
         }
 

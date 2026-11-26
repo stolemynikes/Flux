@@ -60,6 +60,15 @@ namespace Flux
             catch (Exception ex) { Ok(false, "exception: " + ex); }
             finally { Registry.CurrentUser.DeleteSubKeyTree(Key, false); }
 
+            Console.WriteLine("Overclocking guide");
+            Func<string, string, long, long, string> oc = (c, g, run, rated) => string.Join(" | ", Hardware.OcSteps(c, g, run, rated).Select(kv => kv.Value));
+            Ok(oc("AMD Ryzen 7 5800X 8-Core Processor", "NVIDIA GeForce RTX 5070", 2666, 3600).Contains("rated 3600"), "XMP step when RAM below rated");
+            Ok(oc("AMD Ryzen 7 5800X 8-Core Processor", "NVIDIA", 3600, 3600).Contains("Precision Boost Overdrive"), "Ryzen gets PBO");
+            Ok(oc("AMD Ryzen 7 5800X3D 8-Core Processor", "NVIDIA", 0, 0).Contains("cannot be overclocked"), "X3D is not overclocked");
+            Ok(oc("13th Gen Intel(R) Core(TM) i7-13700K", "AMD Radeon RX 7800 XT", 0, 0).Contains("Unlocked K chip"), "Intel K detected");
+            Ok(oc("13th Gen Intel(R) Core(TM) i5-13400F", "Intel Arc A770", 0, 0).Contains("locked"), "Intel non-K is locked");
+            Ok(oc("Intel(R) Core(TM) Ultra 7 265KF", "x", 0, 0).Contains("Unlocked K chip"), "Core Ultra KF detected");
+
             Console.WriteLine("Hardware scan");
             var r = Hardware.Scan();
             Ok(r.Cards.Count >= 5, r.Cards.Count + " cards (>= 5)");
