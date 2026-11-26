@@ -1,92 +1,141 @@
-<p align="center">
-  <img src="docs/dashboard.png" alt="Flux dashboard" width="860">
-</p>
+<div align="center">
 
-<h1 align="center">Flux</h1>
+# Flux
 
-<p align="center">
-  FPS and latency optimizer for Windows 10 and 11.<br>
-  One portable exe. No install. Every change is backed up and can be reverted.
-</p>
+**FPS and latency optimizer for Windows 10 and 11**
 
-<p align="center">
-  <a href="https://github.com/stolemynikes/Flux/releases/latest"><b>Download the latest release</b></a>
-</p>
+One portable exe. No install. Every change is backed up and can be undone.
+
+[![Download](https://img.shields.io/github/v/release/stolemynikes/Flux?label=download&style=for-the-badge&color=e2e8f0&labelColor=1e293b)](https://github.com/stolemynikes/Flux/releases/latest)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-e2e8f0?style=for-the-badge&labelColor=1e293b)
+![Tweaks](https://img.shields.io/badge/tweaks-62-e2e8f0?style=for-the-badge&labelColor=1e293b)
+
+<img src="docs/dash.png" alt="Flux dashboard" width="900">
+
+</div>
 
 ---
 
-## Features
+## Quick start
 
-- **62 tweaks** in four groups: FPS & Latency (20), System & Registry (15), Network (6) and Debloat & Privacy (21).
-- **One-click recommended set.** "Apply recommended" applies only the safe tweaks. Advanced and permanent tweaks are left out.
-- **PC Scanner.** It reads your CPU, GPU, RAM, storage, motherboard, Windows build and displays. It flags real problems, for example:
-  - RAM running below its rated speed (XMP/EXPO is off)
-  - a system drive that is almost full
-  - games on a hard disk instead of an SSD
-  - an old GPU driver
-- **Live usage.** CPU, GPU and RAM load are shown in real time.
-- **Backup & Restore.** It creates restore points, reverts single tweaks or all of them, and keeps an activity log.
-- **Themes.** Glass design with six colour themes: Frost (default), Aurora, Ocean, Sunset, Emerald and Crimson. Change it in **Settings**.
+1. Download **`Flux.zip`** from [Releases](https://github.com/stolemynikes/Flux/releases/latest) and extract it.
+2. Run **`Flux.exe`**. Click **Yes** when Windows asks for administrator rights.
+3. On the Dashboard, click **Apply recommended**.
+4. Restart your PC when Flux asks you to.
 
-<p align="center">
-  <img src="docs/settings.png" alt="Flux settings with theme picker" width="700">
-</p>
+> [!NOTE]
+> The exe is not code-signed. Windows SmartScreen may show *"Windows protected your PC"*. Click **More info**, then **Run anyway**.
 
-## Install
+---
 
-1. Download `Flux.zip` from [Releases](https://github.com/stolemynikes/Flux/releases/latest) and extract it.
-2. Run `Flux.exe`. It asks for administrator rights, because the tweaks write to HKLM and change services.
+## What it does
 
-The app needs .NET Framework 4.8, which ships with Windows 10 (1903 and later) and Windows 11.
+| | |
+|---|---|
+| **62 tweaks** | FPS & Latency (20), System & Registry (15), Network (6) and Debloat & Privacy (21) |
+| **One click** | "Apply recommended" applies only the safe tweaks |
+| **PC Scanner** | Finds problems such as slow RAM, a full system drive or games on a hard disk |
+| **Live usage** | Shows CPU, GPU and RAM load in real time |
+| **Safe to undo** | Restore points, a backup of every value, and a one-click Revert all |
+| **6 themes** | Frost, Aurora, Ocean, Sunset, Emerald and Crimson |
 
-> **Windows SmartScreen:** the exe is not code-signed. Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**. You can also build the exe yourself from this source (see [Build](#build)).
+---
 
-## Use
+## Screenshots
 
-1. Open **PC Scanner** and read the Findings list.
-2. On the **Dashboard**, click **Apply recommended**. You can also turn single tweaks on or off on each category page.
-3. Restart when the app asks you to.
+### Dashboard
+Your optimization score, live usage, progress per category and tips for your PC.
 
-Without administrator rights, Flux runs in read-only mode. You can browse and scan, but you cannot apply tweaks.
+<img src="docs/dash.png" alt="Dashboard" width="900">
+
+### PC Scanner
+Reads your CPU, GPU, RAM, storage, motherboard, Windows build and monitors. Findings at the top show what to fix first.
+
+<img src="docs/scan.png" alt="PC Scanner" width="900">
+
+### FPS & Latency
+Power plan, Game Mode, GPU scheduling, Game DVR, timer resolution, mouse acceleration, MPO and more.
+
+<img src="docs/fps.png" alt="FPS and Latency tweaks" width="900">
+
+### System & Registry
+Memory, file system, menu speed, animations, Fast Startup, hibernation and search indexing.
+
+<img src="docs/sys.png" alt="System and Registry tweaks" width="900">
+
+### Network
+Nagle's algorithm, network throttling, adapter power saving, QoS reserve and update sharing.
+
+<img src="docs/net.png" alt="Network tweaks" width="900">
+
+### Debloat & Privacy
+Telemetry, ads, tips, Copilot, Recall, Widgets, Cortana, background apps and preinstalled bloat.
+
+<img src="docs/deb.png" alt="Debloat and Privacy tweaks" width="900">
+
+### Backup & Restore
+Create a restore point, revert every tweak at once, and read the activity log.
+
+<img src="docs/backup.png" alt="Backup and Restore" width="900">
+
+### Settings
+Choose one of six colour themes. Flux remembers your choice.
+
+<img src="docs/settings.png" alt="Settings with theme picker" width="900">
+
+---
 
 ## Safety
 
-- A system restore point is created before the first change in each session.
-- Each registry value is backed up to `%ProgramData%\Flux\backup.json` before it is written.
-- To undo a tweak, turn its toggle off. **Backup & Restore → Revert all** restores every changed value.
+- Flux creates a **system restore point** before the first change in each session.
+- It **backs up every registry value** before it writes it, to `%ProgramData%\Flux\backup.json`.
+- To **undo one tweak**, turn its toggle off. To **undo everything**, go to Backup & Restore and click **Revert all**.
 - Tweaks tagged **Advanced** or **Permanent** are never part of "Apply recommended". They ask you to confirm first.
-- Everything the app does is logged to `%ProgramData%\Flux\log.txt`.
+- It **logs every action** to `%ProgramData%\Flux\log.txt`.
+- Without administrator rights, Flux runs in **read-only mode**. You can scan and browse, but you cannot change anything.
 
 ## Risks
 
-Read these before you apply the Advanced tweaks.
+> [!WARNING]
+> Read these before you apply the **Advanced** tweaks.
 
-- **Disable VBS / Memory integrity** (Advanced) lowers your protection against kernel malware. Some anti-cheats, such as Valorant on Windows 11, may require VBS to be on.
-- **Disable dynamic tick** (Advanced) changes boot settings with `bcdedit`. If BitLocker is on, have your recovery key ready before you restart.
+- **Disable VBS / Memory integrity** lowers your protection against kernel malware. Some anti-cheats, such as Valorant on Windows 11, may require VBS to be on.
+- **Disable dynamic tick** changes boot settings with `bcdedit`. If BitLocker is on, have your recovery key ready before you restart.
 - **Ultimate Performance power plan:** reverting it switches you to Balanced, not to the plan you used before.
 
-Use Flux at your own risk. It changes system settings. Create a restore point first, and do not apply tweaks you do not understand.
+Flux changes system settings. You use it at your own risk.
 
-## Build
+---
+
+## Requirements
+
+- Windows 10 (1903 or later) or Windows 11
+- .NET Framework 4.8. Windows already includes it.
+- Administrator rights to apply tweaks
+
+<details>
+<summary><b>Build from source</b></summary>
+
+<br>
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-The script uses the `csc.exe` that ships with Windows (.NET Framework 4.8), so you need no SDK and no Visual Studio. It does these things:
+The script uses the `csc.exe` that ships with Windows, so you need no SDK and no Visual Studio. It does these steps:
 
 1. Builds `dist\Flux.exe` and `dist\Flux.zip`.
-2. Builds a test copy in `build\`. This copy runs without administrator rights.
-3. Runs the self-test. The build fails if the self-test fails.
-
-### Project layout
+2. Builds a test copy in `build\` that runs without administrator rights.
+3. Runs the self-test. If the self-test fails, the build fails.
 
 | Path | Contents |
 |---|---|
 | `src/App.cs` | Entry point and UI logic |
-| `src/MainWindow.xaml` | Window layout, styles and theme resources |
+| `src/MainWindow.xaml` | Layout, styles and theme resources |
 | `src/Catalog.cs` | All tweaks with their registry values and commands |
 | `src/Engine.cs` | Apply, backup and revert logic |
 | `src/Hardware.cs` | PC Scanner |
 | `src/SelfTest.cs` | Self-test that runs during the build |
-| `build.ps1` | Build script, which also generates the app icon |
+| `build.ps1` | Build script. It also makes the app icon. |
+
+</details>
